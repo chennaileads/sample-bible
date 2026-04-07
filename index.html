@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bible Reader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 1rem;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .control-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-size: 0.95rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:hover {
+            border-color: #3498db;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .bible-display {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-height: 700px;
+            overflow-y: auto;
+        }
+
+        .display-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+        }
+
+        .translation-section {
+            margin-bottom: 30px;
+        }
+
+        .translation-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #3498db;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .translation-header::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #3498db;
+            border-radius: 2px;
+        }
+
+        .verse-text {
+            line-height: 1.8;
+            color: #555;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .verse-number {
+            font-weight: 700;
+            color: #3498db;
+            margin-right: 8px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .spinner {
+            border: 4px solid #e0e0e0;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #c0392b;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #c0392b;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            color: #16a085;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #16a085;
+            font-size: 0.9rem;
+            margin-top: 15px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #7f8c8d;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .tab-btn.active {
+            color: #3498db;
+            border-bottom-color: #3498db;
+        }
+
+        .tab-btn:hover {
+            color: #2c3e50;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .bible-display {
+                max-height: 500px;
+            }
+        }
+
+        .books-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .book-btn {
+            padding: 10px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .book-btn:hover {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📖 Bible Reader</h1>
+            <p>Read the Holy Scripture in English and Tamil</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <h2 style="margin-bottom: 20px; color: #2c3e50;">Navigation</h2>
+
+                <div class="control-group">
+                    <label for="testament">Testament</label>
+                    <select id="testament">
+                        <option value="">Select Testament</option>
+                        <option value="OT">Old Testament</option>
+                        <option value="NT">New Testament</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="book">Book</label>
+                    <select id="book">
+                        <option value="">Select Book</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="chapter">Chapter</label>
+                    <input type="number" id="chapter" placeholder="Enter chapter number" min="1">
+                </div>
+
+                <div class="control-group">
+                    <label for="verse">Verse (optional)</label>
+                    <input type="number" id="verse" placeholder="Leave empty for full chapter" min="1">
+                </div>
+
+                <div class="info-box">
+                    Leave verse empty to read the entire chapter. Enter a verse number to read just that verse.
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="fetchBible()">Read Bible</button>
+                    <button class="btn-secondary" onclick="clearDisplay()">Clear</button>
+                </div>
+            </div>
+
+            <!-- Bible Display -->
+            <div class="bible-display" id="bibleDisplay">
+                <div style="text-align: center; padding: 60px 20px; color: #95a5a6;">
+                    <div style="font-size: 3rem; margin-bottom: 20px;">📖</div>
+                    <p>Select a book and chapter to read Scripture</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const books = {
+            OT: [
+                { name: 'Genesis', abbr: 'GEN' },
+                { name: 'Exodus', abbr: 'EXO' },
+                { name: 'Leviticus', abbr: 'LEV' },
+                { name: 'Numbers', abbr: 'NUM' },
+                { name: 'Deuteronomy', abbr: 'DEU' },
+                { name: 'Joshua', abbr: 'JOS' },
+                { name: 'Judges', abbr: 'JDG' },
+                { name: 'Ruth', abbr: 'RUT' },
+                { name: '1 Samuel', abbr: '1SA' },
+                { name: '2 Samuel', abbr: '2SA' },
+                { name: '1 Kings', abbr: '1KI' },
+                { name: '2 Kings', abbr: '2KI' },
+                { name: '1 Chronicles', abbr: '1CH' },
+                { name: '2 Chronicles', abbr: '2CH' },
+                { name: 'Ezra', abbr: 'EZR' },
+                { name: 'Nehemiah', abbr: 'NEH' },
+                { name: 'Esther', abbr: 'EST' },
+                { name: 'Job', abbr: 'JOB' },
+                { name: 'Psalms', abbr: 'PSA' },
+                { name: 'Proverbs', abbr: 'PRO' },
+                { name: 'Ecclesiastes', abbr: 'ECC' },
+                { name: 'Song of Solomon', abbr: 'SOS' },
+                { name: 'Isaiah', abbr: 'ISA' },
+                { name: 'Jeremiah', abbr: 'JER' },
+                { name: 'Lamentations', abbr: 'LAM' },
+                { name: 'Ezekiel', abbr: 'EZK' },
+                { name: 'Daniel', abbr: 'DAN' },
+                { name: 'Hosea', abbr: 'HOS' },
+                { name: 'Joel', abbr: 'JOL' },
+                { name: 'Amos', abbr: 'AMO' },
+                { name: 'Obadiah', abbr: 'OBA' },
+                { name: 'Jonah', abbr: 'JON' },
+                { name: 'Micah', abbr: 'MIC' },
+                { name: 'Nahum', abbr: 'NAH' },
+                { name: 'Habakkuk', abbr: 'HAB' },
+                { name: 'Zephaniah', abbr: 'ZEP' },
+                { name: 'Haggai', abbr: 'HAG' },
+                { name: 'Zechariah', abbr: 'ZEC' },
+                { name: 'Malachi', abbr: 'MAL' }
+            ],
+            NT: [
+                { name: 'Matthew', abbr: 'MAT' },
+                { name: 'Mark', abbr: 'MRK' },
+                { name: 'Luke', abbr: 'LUK' },
+                { name: 'John', abbr: 'JHN' },
+                { name: 'Acts', abbr: 'ACT' },
+                { name: 'Romans', abbr: 'ROM' },
+                { name: '1 Corinthians', abbr: '1CO' },
+                { name: '2 Corinthians', abbr: '2CO' },
+                { name: 'Galatians', abbr: 'GAL' },
+                { name: 'Ephesians', abbr: 'EPH' },
+                { name: 'Philippians', abbr: 'PHP' },
+                { name: 'Colossians', abbr: 'COL' },
+                { name: '1 Thessalonians', abbr: '1TH' },
+                { name: '2 Thessalonians', abbr: '2TH' },
+                { name: '1 Timothy', abbr: '1TI' },
+                { name: '2 Timothy', abbr: '2TI' },
+                { name: 'Titus', abbr: 'TIT' },
+                { name: 'Philemon', abbr: 'PHM' },
+                { name: 'Hebrews', abbr: 'HEB' },
+                { name: 'James', abbr: 'JAS' },
+                { name: '1 Peter', abbr: '1PE' },
+                { name: '2 Peter', abbr: '2PE' },
+                { name: '1 John', abbr: '1JN' },
+                { name: '2 John', abbr: '2JN' },
+                { name: '3 John', abbr: '3JN' },
+                { name: 'Jude', abbr: 'JUD' },
+                { name: 'Revelation', abbr: 'REV' }
+            ]
+        };
+
+        let currentBook = '';
+        let currentChapter = '';
+        let currentVerse = '';
+
+        // Event listeners
+        document.getElementById('testament').addEventListener('change', function() {
+            const testament = this.value;
+            const bookSelect = document.getElementById('book');
+            bookSelect.innerHTML = '<option value="">Select Book</option>';
+            
+            if (testament && books[testament]) {
+                books[testament].forEach(book => {
+                    const option = document.createElement('option');
+                    option.value = book.abbr;
+                    option.textContent = book.name;
+                    bookSelect.appendChild(option);
+                });
+            }
+        });
+
+        function clearDisplay() {
+            document.getElementById('bibleDisplay').innerHTML = `
+                <div style="text-align: center; padding: 60px 20px; color: #95a5a6;">
+                    <div style="font-size: 3rem; margin-bottom: 20px;">📖</div>
+                    <p>Select a book and chapter to read Scripture</p>
+                </div>
+            `;
+            document.getElementById('chapter').value = '';
+            document.getElementById('verse').value = '';
+        }
+
+        async function fetchBible() {
+            const testament = document.getElementById('testament').value;
+            const book = document.getElementById('book').value;
+            const chapter = document.getElementById('chapter').value;
+            const verse = document.getElementById('verse').value;
+
+            if (!book) {
+                alert('Please select a book');
+                return;
+            }
+
+            if (!chapter) {
+                alert('Please enter a chapter number');
+                return;
+            }
+
+            currentBook = book;
+            currentChapter = chapter;
+            currentVerse = verse;
+
+            showLoading();
+
+            try {
+                // Fetch from Bible API
+                const bookName = books[testament].find(b => b.abbr === book)?.name || book;
+                const url = `https://bible-api.com/${bookName}+${chapter}?translation=web`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+
+                let filteredVerses = data.verses;
+
+                if (verse) {
+                    filteredVerses = data.verses.filter(v => v.verse === parseInt(verse));
+                }
+
+                if (filteredVerses.length === 0) {
+                    showError('Verse not found');
+                    return;
+                }
+
+                // Display English
+                const englishHtml = await generateEnglishDisplay(bookName, chapter, filteredVerses);
+                
+                // Translate to Tamil
+                const tamilHtml = await generateTamilDisplay(filteredVerses);
+
+                const displayHtml = `
+                    <div class="display-title">${bookName} ${chapter}${verse ? ':' + verse : ''}</div>
+                    
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchTab('english')">English</button>
+                        <button class="tab-btn" onclick="switchTab('tamil')">Tamil</button>
+                    </div>
+
+                    <div id="english" class="tab-content active">
+                        ${englishHtml}
+                    </div>
+
+                    <div id="tamil" class="tab-content">
+                        ${tamilHtml}
+                    </div>
+                `;
+
+                document.getElementById('bibleDisplay').innerHTML = displayHtml;
+
+            } catch (error) {
+                showError('Error fetching Bible verse: ' + error.message);
+            }
+        }
+
+        function generateEnglishDisplay(book, chapter, verses) {
+            let html = '<div class="translation-section">';
+            
+            verses.forEach(verse => {
+                html += `
+                    <div class="verse-text">
+                        <span class="verse-number">${verse.verse}</span>
+                        ${verse.text}
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            return html;
+        }
+
+        async function generateTamilDisplay(verses) {
+            let html = '<div class="translation-section">';
+            
+            for (let verse of verses) {
+                try {
+                    const tamilText = await translateToTamil(verse.text);
+                    html += `
+                        <div class="verse-text">
+                            <span class="verse-number">${verse.verse}</span>
+                            ${tamilText}
+                        </div>
+                    `;
+                } catch (error) {
+                    html += `
+                        <div class="verse-text">
+                            <span class="verse-number">${verse.verse}</span>
+                            <em>Translation unavailable</em>
+                        </div>
+                    `;
+                }
+                
+                // Add delay to avoid rate limiting
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            html += '</div>';
+            return html;
+        }
+
+        async function translateToTamil(text) {
+            try {
+                const encodedText = encodeURIComponent(text);
+                const response = await fetch(
+                    `https://api.mymemory.translated.net/get?q=${encodedText}&langpair=en|ta`
+                );
+                const data = await response.json();
+                
+                if (data.responseStatus === 200 && data.responseData.translatedText) {
+                    return data.responseData.translatedText;
+                }
+                return text; // Fallback to original if translation fails
+            } catch (error) {
+                console.error('Translation error:', error);
+                return text;
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('bibleDisplay').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading Scripture...</p>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            document.getElementById('bibleDisplay').innerHTML = `
+                <div class="error">${message}</div>
+                <div style="text-align: center; padding: 40px 20px; color: #95a5a6;">
+                    <p>Please check your selection and try again</p>
+                </div>
+            `;
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active state from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active state to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', function() {
+            console.log('Bible Reader initialized');
+        });
+    </script>
+</body>
+</html>
